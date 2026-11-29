@@ -8,6 +8,7 @@ import {
   DoorOpen,
   Hash,
   Loader2,
+  MessagesSquare,
   Octagon,
   Play,
   RefreshCw,
@@ -27,6 +28,7 @@ import { sounds, vibrate } from "@/audio/sounds";
 import { cn } from "@/utils/cn";
 import { Avatar, Button, Card, Chip, IconButton, LetterCircle, Modal, Segmented, SectionTitle, Stepper, TopBar, Toggle, playerColor } from "@/components/ui";
 import { AnswersSheet } from "@/components/AnswersSheet";
+import { ChatPanel } from "@/components/ChatPanel";
 import { Confetti } from "@/components/Confetti";
 
 const STAGE_LABEL: Record<OnlineStage, string> = {
@@ -110,13 +112,34 @@ interface CommonProps {
 
 export function OnlineRoom({ room, onExit }: { room: OnlineRoomApi; onExit: () => void }) {
   const [leaveAsk, setLeaveAsk] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
   const state = room.state;
+  const chatLen = state?.chat.length ?? 0;
+  const [seen, setSeen] = useState(chatLen);
+  const lastLenRef = useRef(chatLen);
+
+  useEffect(() => {
+    if (chatOpen) setSeen(chatLen);
+  }, [chatOpen, chatLen]);
+
+  useEffect(() => {
+    if (chatLen > lastLenRef.current) {
+      const lastMsg = state?.chat[chatLen - 1];
+      if (lastMsg && lastMsg.playerId !== room.myId) {
+        sounds.message();
+        vibrate(20);
+      }
+    }
+    lastLenRef.current = chatLen;
+  }, [chatLen, state, room.myId]);
+
   if (!state) return null;
   const me = state.players.find((p) => p.id === room.myId);
   const isHost = room.role === "host";
   const host = state.players.find((p) => p.isHost);
   const connected = state.players.filter((p) => p.connected).length;
   const offline = room.status !== "connected";
+  const unread = Math.max(0, chatLen - seen);
 
   return (
     <div className="min-h-dvh bg-paper pb-10 font-ui text-ink">
@@ -169,6 +192,23 @@ export function OnlineRoom({ room, onExit }: { room: OnlineRoomApi; onExit: () =
           </>
         )}
       </main>
+
+      <button
+        type="button"
+        onClick={() => setChatOpen(true)}
+        className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+92px)] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-ink text-paper shadow-paper transition active:scale-95"
+        aria-label={unread > 0 ? `Abrir chat, ${unread} mensajes sin leer` : "Abrir chat de la sala"}
+        title="Chat de la sala"
+      >
+        <MessagesSquare size={22} />
+        {unread > 0 && (
+          <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-extrabold text-white">
+            {unread > 9 ? "9+" : unread}
+          </span>
+        )}
+      </button>
+
+      {chatOpen && <ChatPanel state={state} myId={room.myId} onSend={room.sendChat} onClose={() => setChatOpen(false)} />}
 
       {leaveAsk && (
         <Modal title="Salir de la sala" onClose={() => setLeaveAsk(false)}>

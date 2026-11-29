@@ -65,7 +65,7 @@ export function OnlineMode({ settings, suggestedName, onExit, onLocal }: Props) 
             {[
               ["Crea la sala", "Tú serás el anfitrión y controlarás las rondas."],
               ["Comparte el código", "Son 5 caracteres. Los demás entran desde esta misma web."],
-              ["Todos a la vez", "Cada uno escribe en su pantalla; el primero en pulsar ¡Stop! marca el tiempo."],
+              ["Todos a la vez", "Cada uno escribe en su pantalla; el primero en pulsar ¡Stop! marca el tiempo. Con chat para picarse."],
             ].map(([t, d], i) => (
               <li key={t} className="flex gap-3">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-extrabold text-accent">{i + 1}</span>

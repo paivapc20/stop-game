@@ -2,7 +2,8 @@ import type { Entry, Game, PlayerScore, RoundResult, Settings } from "@/game/typ
 import { MAX_PLAYERS, PLAYER_COLORS } from "@/game/types";
 import { CATEGORY_MAP } from "@/game/categories";
 import { evaluateRound } from "@/game/scoring";
-import type { OnlinePlayer, OnlineRound, OnlineState } from "./types";
+import { uid } from "@/game/letters";
+import type { ChatMsg, OnlinePlayer, OnlineRound, OnlineState } from "./types";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -53,7 +54,16 @@ export function initialOnlineState(settings: Settings, hostName: string, code: s
     usedLetters: [],
     round: emptyRound(0, roundLimit(settings)),
     history: [],
+    chat: [],
   };
+}
+
+/** Añade un mensaje al chat de la sala (máximo 80, se guardan en el estado compartido). */
+export function addChatMessage(state: OnlineState, playerId: string | null, name: string, color: number, text: string): OnlineState {
+  const clean = String(text ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!clean) return state;
+  const msg: ChatMsg = { id: uid(), playerId, name: name || "Jugador", color, text: clean, at: Date.now() };
+  return { ...state, chat: [...state.chat, msg].slice(-80) };
 }
 
 export function patchOnlineSettings(state: OnlineState, patch: Partial<Settings>): OnlineState {

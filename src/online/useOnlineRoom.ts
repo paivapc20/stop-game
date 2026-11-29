@@ -4,6 +4,7 @@ import type { Settings } from "@/game/types";
 import { uid } from "@/game/letters";
 import type { NetMsg, OnlineRole, OnlineState, OnlineStatus } from "./types";
 import {
+  addChatMessage,
   addGuest,
   closeOnlineWriting,
   confirmOnlineRound,
@@ -33,6 +34,7 @@ export interface OnlineRoomApi {
   leave: () => void;
   reconnect: () => void;
   submit: (answers: Record<string, string>, elapsed: number) => void;
+  sendChat: (text: string) => void;
   updateSettings: (patch: Partial<Settings>) => void;
   start: () => void;
   chooseLetter: (letter: string) => void;
@@ -188,7 +190,10 @@ export function useOnlineRoom(defaults: Settings): OnlineRoomApi {
     const pid = peerPlayersRef.current.get(conn.peer);
     if (!pid) return;
     if (msg.t === "submit") publish(submitOnline(cur, pid, msg.answers, msg.elapsed));
-    else if (msg.t === "leave") publish(setPlayerPresence(cur, pid, false));
+    else if (msg.t === "chat") {
+      const p = cur.players.find((x) => x.id === pid);
+      publish(addChatMessage(cur, pid, p?.name ?? "Jugador", p?.color ?? 0, msg.text));
+    } else if (msg.t === "leave") publish(setPlayerPresence(cur, pid, false));
   };
 
   const createRoom = useCallback(
@@ -428,6 +433,20 @@ export function useOnlineRoom(defaults: Settings): OnlineRoomApi {
     [publish],
   );
 
+  const sendChat = useCallback(
+    (text: string) => {
+      const cur = stateRef.current;
+      if (!cur) return;
+      if (roleRef.current === "host") {
+        const me = cur.players.find((p) => p.id === myIdRef.current);
+        publish(addChatMessage(cur, myIdRef.current, me?.name ?? "Yo", me?.color ?? 0, text));
+      } else if (hostConnRef.current) {
+        safeSend(hostConnRef.current, { t: "chat", text });
+      }
+    },
+    [publish],
+  );
+
   const updateSettings = useCallback((patch: Partial<Settings>) => hostApply((s) => patchOnlineSettings(s, patch)), [hostApply]);
   const start = useCallback(() => hostApply(startOnlineGame), [hostApply]);
   const chooseLetter = useCallback((letter: string) => hostApply((s) => setOnlineLetter(s, letter)), [hostApply]);
@@ -473,6 +492,7 @@ export function useOnlineRoom(defaults: Settings): OnlineRoomApi {
     leave,
     reconnect,
     submit,
+    sendChat,
     updateSettings,
     start,
     chooseLetter,

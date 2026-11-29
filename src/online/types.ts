@@ -28,6 +28,15 @@ export interface OnlineRound {
   startedAt: number;
 }
 
+export interface ChatMsg {
+  id: string;
+  playerId: string | null;
+  name: string;
+  color: number;
+  text: string;
+  at: number;
+}
+
 export interface OnlineState {
   v: 1;
   code: string;
@@ -38,6 +47,7 @@ export interface OnlineState {
   usedLetters: string[];
   round: OnlineRound;
   history: RoundResult[];
+  chat: ChatMsg[];
 }
 
 export type NetMsg =
@@ -46,4 +56,5 @@ export type NetMsg =
   | { t: "state"; state: OnlineState }
   | { t: "reject"; reason: string }
   | { t: "submit"; answers: Record<string, string>; elapsed: number }
+  | { t: "chat"; text: string }
   | { t: "leave" };

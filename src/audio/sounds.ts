@@ -54,6 +54,10 @@ export const sounds = {
   tap() {
     tone(640, 0.05, "triangle", 0.06);
   },
+  message() {
+    tone(920, 0.07, "sine", 0.09);
+    tone(1240, 0.09, "sine", 0.07, 0.06);
+  },
   warn() {
     tone(880, 0.09, "square", 0.06);
   },
