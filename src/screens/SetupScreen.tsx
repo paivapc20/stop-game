@@ -265,6 +265,13 @@ export function SetupScreen({ settings, players, onSettings, onPlayers, onStart,
                   { value: "dark", label: "Oscuro" },
                 ]}
               />
+              <p className="mt-1.5 text-xs font-bold text-muted">
+                {settings.theme === "system"
+                  ? "Sigue el modo del móvil o del ordenador: si lo cambias, la app cambia con él."
+                  : settings.theme === "light"
+                    ? "Papel crema y tinta oscura, fijo en todos los dispositivos."
+                    : "Fondo oscuro, fijo en todos los dispositivos."}
+              </p>
             </div>
             <div className="mt-2">
               <Toggle checked={settings.sound} onChange={(v) => set({ sound: v })} label="Sonidos" description="Ruleta, cuenta atrás y «¡Stop!»" />

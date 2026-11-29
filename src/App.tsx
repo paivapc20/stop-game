@@ -12,7 +12,7 @@ import {
   saveSettings,
 } from "@/game/storage";
 import { gameReducer, updateRecords } from "@/game/engine";
-import { nextTheme, useTheme } from "@/hooks";
+import { useTheme } from "@/hooks";
 import { setupPwa, useInstallPrompt } from "@/pwa";
 import { sounds } from "@/audio/sounds";
 import { HomeScreen } from "@/screens/HomeScreen";
@@ -162,7 +162,7 @@ export default function App() {
       onContinue={continueGame}
       onRules={goRules}
       onToggleSound={() => setSettings((s) => ({ ...s, sound: !s.sound }))}
-      onToggleTheme={() => setSettings((s) => ({ ...s, theme: nextTheme(s.theme) }))}
+      onTheme={(pref) => setSettings((s) => ({ ...s, theme: pref }))}
       onInstall={install}
     />
   );

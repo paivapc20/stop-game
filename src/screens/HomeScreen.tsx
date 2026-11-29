@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Download, Info, LayoutGrid, Medal, Moon, RotateCcw, Share, Smartphone, Sun, SunMoon, Timer, Users, Volume2, VolumeX, Wifi } from "lucide-react";
+import { ThemePicker } from "@/components/ThemePicker";
 import heroImg from "@/assets/hero.jpg";
-import type { Game, Records, Settings } from "@/game/types";
+import type { Game, Records, Settings, ThemePref } from "@/game/types";
 import { CATEGORIES } from "@/game/categories";
 import { resolveTheme } from "@/hooks";
 import { Avatar, Button, Card, IconButton, playerColor } from "@/components/ui";
@@ -18,7 +19,7 @@ interface Props {
   onContinue: () => void;
   onRules: () => void;
   onToggleSound: () => void;
-  onToggleTheme: () => void;
+  onTheme: (pref: ThemePref) => void;
   onInstall: () => void;
 }
 
@@ -28,9 +29,11 @@ const plural = (n: number, s: string, p: string) => `${n} ${n === 1 ? s : p}`;
 const HERO_INK = "#24303d";
 const HERO_SOFT = "#4a5563";
 const HERO_MUTED = "#7b7162";
+const THEME_LABEL: Record<ThemePref, string> = { system: "Sistema", light: "Claro", dark: "Oscuro" };
 
-export function HomeScreen({ game, settings, records, canInstall, isIOS, standalone, onNew, onOnline, onContinue, onRules, onToggleSound, onToggleTheme, onInstall }: Props) {
+export function HomeScreen({ game, settings, records, canInstall, isIOS, standalone, onNew, onOnline, onContinue, onRules, onToggleSound, onTheme, onInstall }: Props) {
   const [li, setLi] = useState(0);
+  const [themeOpen, setThemeOpen] = useState(false);
   useEffect(() => {
     const id = window.setInterval(() => setLi((i) => (i + 1) % LETTERS.length), 2200);
     return () => window.clearInterval(id);
@@ -52,9 +55,16 @@ export function HomeScreen({ game, settings, records, canInstall, isIOS, standal
           <IconButton onClick={onToggleSound} aria-label={settings.sound ? "Silenciar" : "Activar sonido"} title="Sonido">
             {settings.sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </IconButton>
-          <IconButton onClick={onToggleTheme} aria-label="Cambiar tema" title="Tema: sistema / claro / oscuro">
-            <ThemeIcon size={18} />
-          </IconButton>
+          <button
+            type="button"
+            onClick={() => setThemeOpen(true)}
+            className="chip"
+            aria-haspopup="dialog"
+            title="Cambiar el aspecto de la app"
+          >
+            <ThemeIcon size={15} />
+            <span>Tema: {THEME_LABEL[settings.theme]}</span>
+          </button>
         </div>
       </div>
 
@@ -216,6 +226,14 @@ export function HomeScreen({ game, settings, records, canInstall, isIOS, standal
 
         <p className="mt-6 text-center text-xs font-bold text-muted">El modo en línea necesita internet · Todo se guarda en este dispositivo</p>
       </main>
+
+      {themeOpen && (
+        <ThemePicker
+          value={settings.theme}
+          onChange={onTheme}
+          onClose={() => setThemeOpen(false)}
+        />
+      )}
     </div>
   );
 }
