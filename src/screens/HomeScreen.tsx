@@ -226,7 +226,11 @@ export function HomeScreen({ game, settings, records, canInstall, isIOS, standal
         )}
 
         <p className="mt-6 text-center text-xs font-bold text-muted">El modo en línea necesita internet · Todo se guarda en este dispositivo</p>
-        <p className="mt-1 text-center text-[11px] font-bold text-muted/70">Versión {APP_VERSION}</p>
+        <p className="mt-1 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-[11px] font-bold text-muted/70">
+          <span>Versión {APP_VERSION}</span>
+          <span aria-hidden="true">·</span>
+          <span>Creado por: paiva.pc</span>
+        </p>
       </main>
 
       {themeOpen && (
