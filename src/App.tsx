@@ -24,8 +24,9 @@ import { EntryScreen, type SubmitPayload } from "@/screens/EntryScreen";
 import { ReviewScreen } from "@/screens/ReviewScreen";
 import { RoundSummaryScreen } from "@/screens/RoundSummaryScreen";
 import { FinalScreen } from "@/screens/FinalScreen";
+import { OnlineMode } from "@/screens/OnlineMode";
 
-type View = "home" | "setup" | "rules" | "game";
+type View = "home" | "setup" | "rules" | "online" | "game";
 
 export default function App() {
   const [settings, setSettings] = useState<Settings>(loadSettings);
@@ -87,6 +88,7 @@ export default function App() {
   const goHome = useCallback(() => setView("home"), []);
   const goSetup = useCallback(() => setView("setup"), []);
   const goRules = useCallback(() => setView("rules"), []);
+  const goOnline = useCallback(() => setView("online"), []);
   const continueGame = useCallback(() => setView("game"), []);
 
   const onStartFromSetup = () => {
@@ -100,6 +102,10 @@ export default function App() {
   }
   if (view === "rules") {
     return <RulesScreen settings={settings} onBack={goHome} />;
+  }
+
+  if (view === "online") {
+    return <OnlineMode settings={settings} suggestedName={players[0]?.name ?? ""} onExit={goHome} onLocal={goSetup} />;
   }
 
   if (view === "game" && game) {
@@ -152,6 +158,7 @@ export default function App() {
       isIOS={isIOS}
       standalone={standalone}
       onNew={goSetup}
+      onOnline={goOnline}
       onContinue={continueGame}
       onRules={goRules}
       onToggleSound={() => setSettings((s) => ({ ...s, sound: !s.sound }))}

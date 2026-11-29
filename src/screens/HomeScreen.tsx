@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, Info, LayoutGrid, Medal, Moon, Play, RotateCcw, Share, Sun, SunMoon, Timer, Users, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Download, Info, LayoutGrid, Medal, Moon, RotateCcw, Share, Smartphone, Sun, SunMoon, Timer, Users, Volume2, VolumeX, Wifi } from "lucide-react";
 import heroImg from "@/assets/hero.jpg";
 import type { Game, Records, Settings } from "@/game/types";
 import { CATEGORIES } from "@/game/categories";
@@ -14,6 +14,7 @@ interface Props {
   isIOS: boolean;
   standalone: boolean;
   onNew: () => void;
+  onOnline: () => void;
   onContinue: () => void;
   onRules: () => void;
   onToggleSound: () => void;
@@ -28,7 +29,7 @@ const HERO_INK = "#24303d";
 const HERO_SOFT = "#4a5563";
 const HERO_MUTED = "#7b7162";
 
-export function HomeScreen({ game, settings, records, canInstall, isIOS, standalone, onNew, onContinue, onRules, onToggleSound, onToggleTheme, onInstall }: Props) {
+export function HomeScreen({ game, settings, records, canInstall, isIOS, standalone, onNew, onOnline, onContinue, onRules, onToggleSound, onToggleTheme, onInstall }: Props) {
   const [li, setLi] = useState(0);
   useEffect(() => {
     const id = window.setInterval(() => setLi((i) => (i + 1) % LETTERS.length), 2200);
@@ -45,8 +46,8 @@ export function HomeScreen({ game, settings, records, canInstall, isIOS, standal
 
   return (
     <div className="min-h-dvh bg-paper font-ui text-ink">
-      <div className="mx-auto flex max-w-[400px] items-center justify-between px-4 pb-2 pt-4">
-        <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-muted">Pasa el móvil</span>
+      <div className="mx-auto flex max-w-[420px] items-center justify-between px-4 pb-2 pt-4">
+        <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-muted">El juego de la letra</span>
         <div className="flex gap-0.5">
           <IconButton onClick={onToggleSound} aria-label={settings.sound ? "Silenciar" : "Activar sonido"} title="Sonido">
             {settings.sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
@@ -57,10 +58,10 @@ export function HomeScreen({ game, settings, records, canInstall, isIOS, standal
         </div>
       </div>
 
-      <main className="mx-auto max-w-[400px] px-4 pb-12">
+      <main className="mx-auto max-w-[420px] px-4 pb-12">
         <section
           className="relative w-full overflow-hidden rounded-[28px] border border-line bg-sheet shadow-paper"
-          style={{ aspectRatio: "2 / 3" }}
+          style={{ aspectRatio: "4 / 5" }}
           aria-label="¡Stop! El juego de la letra"
         >
           <img src={heroImg} alt="" className="absolute inset-0 h-full w-full select-none object-cover" draggable={false} />
@@ -72,36 +73,80 @@ export function HomeScreen({ game, settings, records, canInstall, isIOS, standal
               {LETTERS[li]}
             </span>
           </div>
-          <div className="absolute left-[14%] right-[16%] top-[35%]">
-            <h1 className="font-hand text-[clamp(66px,23vw,96px)] font-bold leading-[0.9]" style={{ color: HERO_INK }}>
+          <div className="absolute left-[12%] right-[12%] top-[40%]">
+            <h1 className="font-hand text-[clamp(68px,24vw,104px)] font-bold leading-[0.88]" style={{ color: HERO_INK }}>
               ¡Stop!
             </h1>
-            <p className="mt-1.5 text-[15px] font-extrabold" style={{ color: HERO_SOFT }}>
+            <p className="mt-1 text-[16px] font-extrabold" style={{ color: HERO_SOFT }}>
               El juego de la letra
             </p>
             <p className="text-[13px] font-bold" style={{ color: HERO_MUTED }}>
               Basta · Tutti Frutti · Mercadito
             </p>
           </div>
-          <div className="absolute left-[14%] right-[16%] top-[54%] flex flex-col gap-2.5">
-            <Button size="lg" full onClick={onNew}>
-              <Play size={18} /> Nueva partida
-            </Button>
-            {canContinue && game && (
-              <Button variant="ink" size="lg" full onClick={onContinue} className="bg-[#24303d] text-[15px] text-[#f6efe0]">
-                <RotateCcw size={17} /> Continuar · Ronda {game.round.index + 1}/{game.settings.rounds}
-              </Button>
-            )}
-            <Button variant="secondary" size="lg" full onClick={onRules}>
-              <Info size={18} /> Cómo jugar
-            </Button>
+          <div className="absolute inset-x-[12%] bottom-[6%] flex flex-wrap items-center gap-1.5 text-[11px] font-extrabold" style={{ color: HERO_INK }}>
+            {[
+              ["Ruleta de letras", "#d6452c"],
+              ["Cronómetro", "#2f6fdc"],
+              ["Puntos automáticos", "#2e9e5b"],
+            ].map(([label, dot]) => (
+              <span key={label} className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-[#fffaf0]/80 px-2 py-1 backdrop-blur-[1px]">
+                <span className="h-1.5 w-1.5 rounded-full" style={{ background: dot }} />
+                {label}
+              </span>
+            ))}
           </div>
         </section>
 
+        <div className="mt-4 flex flex-col gap-2.5">
+          <button type="button" onClick={onNew} className="card flex w-full items-center gap-3 p-3.5 text-left transition active:scale-[0.99]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
+              <Users size={22} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-1.5">
+                <span className="font-extrabold">Un solo dispositivo</span>
+                <span className="chip-sm">1–8 jugadores</span>
+              </span>
+              <span className="block text-xs font-bold text-muted">Pasa el móvil en cada turno. Clásico y sin conexión.</span>
+            </span>
+            <ArrowRight size={18} className="shrink-0 text-muted" />
+          </button>
+
+          <button type="button" onClick={onOnline} className="card flex w-full items-center gap-3 border-ink/20 p-3.5 text-left transition active:scale-[0.99]" style={{ background: "#24303d", color: "#f6efe0", borderColor: "#24303d" }}>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10">
+              <Wifi size={22} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-1.5">
+                <span className="font-extrabold">Cada uno en su móvil</span>
+                <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">Nuevo</span>
+              </span>
+              <span className="block text-xs font-bold opacity-75">Sala con código · 2–8 jugadores · en tiempo real</span>
+            </span>
+            <ArrowRight size={18} className="shrink-0 opacity-70" />
+          </button>
+
+          {canContinue && game && (
+            <Button variant="secondary" size="lg" full onClick={onContinue} className="justify-between">
+              <span className="flex items-center gap-2">
+                <RotateCcw size={17} /> Continuar partida
+              </span>
+              <span className="text-sm font-bold text-muted">
+                Ronda {game.round.index + 1}/{game.settings.rounds}
+              </span>
+            </Button>
+          )}
+
+          <Button variant="ghost" size="md" full onClick={onRules}>
+            <Info size={17} /> Cómo jugar
+          </Button>
+        </div>
+
         <div className="mt-4 grid grid-cols-3 gap-2">
           <div className="stat-tile">
-            <Users size={20} className="text-accent" />
-            <span className="text-sm font-extrabold leading-tight">1–8 jugadores</span>
+            <Smartphone size={20} className="text-accent" />
+            <span className="text-sm font-extrabold leading-tight">Hasta 8 jugadores</span>
           </div>
           <div className="stat-tile">
             <LayoutGrid size={20} className="text-accent" />
@@ -109,7 +154,7 @@ export function HomeScreen({ game, settings, records, canInstall, isIOS, standal
           </div>
           <div className="stat-tile">
             <Timer size={20} className="text-accent" />
-            <span className="text-sm font-extrabold leading-tight">Ruleta y temporizador</span>
+            <span className="text-sm font-extrabold leading-tight">Sin conexión</span>
           </div>
         </div>
 
@@ -120,7 +165,7 @@ export function HomeScreen({ game, settings, records, canInstall, isIOS, standal
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-extrabold">Instala la app</p>
-              <p className="text-xs font-bold text-muted">Pantalla completa y jugable sin conexión.</p>
+              <p className="text-xs font-bold text-muted">Pantalla completa · el modo local funciona sin conexión.</p>
             </div>
             <Button size="sm" onClick={onInstall}>
               Instalar
@@ -169,7 +214,7 @@ export function HomeScreen({ game, settings, records, canInstall, isIOS, standal
           </Card>
         )}
 
-        <p className="mt-6 text-center text-xs font-bold text-muted">Funciona sin conexión · Todo se guarda en este dispositivo</p>
+        <p className="mt-6 text-center text-xs font-bold text-muted">El modo en línea necesita internet · Todo se guarda en este dispositivo</p>
       </main>
     </div>
   );
