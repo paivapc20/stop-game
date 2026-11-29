@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Download, Info, LayoutGrid, Medal, Moon, RotateCcw, Share, Smartphone, Sun, SunMoon, Timer, Users, Volume2, VolumeX, Wifi } from "lucide-react";
 import { ThemePicker } from "@/components/ThemePicker";
+import { APP_VERSION } from "@/version";
 import heroImg from "@/assets/hero.jpg";
 import type { Game, Records, Settings, ThemePref } from "@/game/types";
 import { CATEGORIES } from "@/game/categories";
@@ -225,6 +226,7 @@ export function HomeScreen({ game, settings, records, canInstall, isIOS, standal
         )}
 
         <p className="mt-6 text-center text-xs font-bold text-muted">El modo en línea necesita internet · Todo se guarda en este dispositivo</p>
+        <p className="mt-1 text-center text-[11px] font-bold text-muted/70">Versión {APP_VERSION}</p>
       </main>
 
       {themeOpen && (

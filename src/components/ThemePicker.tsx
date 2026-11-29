@@ -1,5 +1,7 @@
-import { Check, Monitor, Moon, Sun } from "lucide-react";
+import { useState } from "react";
+import { Check, Monitor, Moon, RefreshCw, Sun } from "lucide-react";
 import type { ThemePref } from "@/game/types";
+import { APP_VERSION } from "@/version";
 import { cn } from "@/utils/cn";
 import { Modal } from "./ui";
 
@@ -33,8 +35,36 @@ function Swatch({ value }: { value: ThemePref }) {
   );
 }
 
-/** Selector de tema con las tres opciones a la vista y feedback inmediato. */
+/** Borra cachés y service workers y recarga: útil cuando el navegador sirve una versión vieja. */
+async function forceUpdate() {
+  try {
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.unregister()));
+    }
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    }
+  } catch {
+    /* seguimos con la recarga */
+  }
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set("v", String(Date.now()));
+    window.location.replace(url.toString());
+  } catch {
+    window.location.reload();
+  }
+}
+
+/** Selector de tema con las tres opciones a la vista, feedback inmediato y diagnóstico. */
 export function ThemePicker({ value, onChange, onClose }: { value: ThemePref; onChange: (v: ThemePref) => void; onClose: () => void }) {
+  const [updating, setUpdating] = useState(false);
+  const applied = document.documentElement.dataset.theme === "dark" ? "Oscuro" : "Claro";
+  const system = window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "Oscuro" : "Claro";
+  const label = value === "light" ? "Claro" : value === "dark" ? "Oscuro" : "Sistema";
+
   return (
     <Modal title="Elige el aspecto" onClose={onClose}>
       <p className="mb-3 text-sm text-muted">El cambio se aplica al instante y se guarda para las próximas veces.</p>
@@ -67,6 +97,26 @@ export function ThemePicker({ value, onChange, onClose }: { value: ThemePref; on
             </button>
           );
         })}
+      </div>
+
+      <div className="mt-4 rounded-xl border border-line bg-paper p-3 text-xs font-bold text-muted">
+        <p className="mb-1 font-extrabold text-ink-soft">Diagnóstico</p>
+        <p>Versión de la app: <span className="text-ink">{APP_VERSION}</span></p>
+        <p>Tema elegido: <span className="text-ink">{label}</span> · Aplicado ahora: <span className="text-ink">{applied}</span></p>
+        <p>Modo de tu dispositivo: <span className="text-ink">{system}</span></p>
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm mt-2 w-full"
+          disabled={updating}
+          onClick={() => {
+            setUpdating(true);
+            void forceUpdate();
+          }}
+        >
+          <RefreshCw size={14} className={updating ? "animate-spin" : undefined} />
+          {updating ? "Actualizando…" : "Actualizar app y limpiar caché"}
+        </button>
+        <p className="mt-1.5 leading-snug">No borra tus partidas ni tus ajustes. Úsalo si la app no muestra los últimos cambios.</p>
       </div>
     </Modal>
   );

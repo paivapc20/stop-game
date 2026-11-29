@@ -47,10 +47,11 @@ export function useTheme(pref: ThemePref) {
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
-      const dark = resolveTheme(pref);
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      const resolved = resolveTheme(pref);
+      document.documentElement.dataset.theme = resolved;
+      document.documentElement.style.colorScheme = resolved;
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", dark ? "#1c1a16" : "#f6efe0");
+      if (meta) meta.setAttribute("content", resolved === "dark" ? "#1c1a16" : "#f6efe0");
     };
     apply();
     mq.addEventListener("change", apply);
